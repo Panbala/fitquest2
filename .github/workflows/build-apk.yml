@@ -1,0 +1,332 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install
+      - run: npx cap add android
+      - name: Add permissions and alarm sounds
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>\n</manifest>#' $M
+          sed -i 's#<activity#<activity android:showWhenLocked="true" android:turnScreenOn="true"#' $M
+          python3 - <<'PY'
+          import wave, struct, math, os
+          SR = 22050
+          D = 'android/app/src/main/res/raw'
+          os.makedirs(D, exist_ok=True)
+          N = {'C4': 261.63, 'E4': 329.63, 'G4': 392.0, 'C5': 523.25, 'E5': 659.25, 'G5': 783.99, 'C6': 1046.5}
+          def seg(f0, f1, dur, vol, dec):
+              n = int(SR * dur)
+              out = []
+              ph = 0.0
+              for i in range(n):
+                  t = i / SR
+                  f = f0 + (f1 - f0) * (i / n)
+                  ph += 2 * math.pi * f / SR
+                  a = min(1.0, t / 0.008) * math.exp(-dec * t / dur)
+                  s = math.sin(ph) + 0.35 * math.sin(2 * ph) + 0.12 * math.sin(3 * ph)
+                  out.append(s * a * vol)
+              return out
+          def rest(d):
+              return [0.0] * int(SR * d)
+          def save(name, samples):
+              m = max(abs(x) for x in samples) or 1.0
+              with wave.open(D + '/' + name + '.wav', 'w') as w:
+                  w.setnchannels(1)
+                  w.setsampwidth(2)
+                  w.setframerate(SR)
+                  w.writeframes(b''.join(struct.pack('<h', int(x / m * 30000)) for x in samples))
+          wake = []
+          for r in range(8):
+              for k in ['C5', 'E5', 'G5', 'C6', 'G5', 'E5', 'G5', 'C6']:
+                  wake += seg(N[k], N[k], 0.22, 1.0, 2.5)
+              wake += rest(0.6)
+          save('wake', wake)
+          sleep = []
+          for r in range(2):
+              for k in ['G4', 'E4', 'C4', 'E4', 'G4', 'C5', 'G4', 'E4']:
+                  sleep += seg(N[k], N[k], 1.0, 0.8, 4.0)
+          save('sleep', sleep)
+          water = []
+          for r in range(3):
+              water += seg(900, 1500, 0.14, 1.0, 5.0) + rest(0.05)
+              water += seg(1000, 1700, 0.14, 1.0, 5.0) + rest(0.05)
+              water += seg(700, 1200, 0.22, 1.0, 5.0) + rest(0.6)
+          save('water', water)
+          PY
+      - run: npx cap sync android
+      - name: Keep a clean copy for fallback
+        run: cp -r android android_clean
+      - name: Add focus lock (native app blocker)
+        run: |
+          J=android/app/src/main/java/com/fitquest/app
+          mkdir -p $J android/app/src/main/res/xml android/app/src/main/res/values
+          cat > $J/MainActivity.java <<'EOF'
+          package com.fitquest.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(FocusPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+          cat > $J/FocusPlugin.java <<'EOF'
+          package com.fitquest.app;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.provider.Settings;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Set;
+
+          @CapacitorPlugin(name = "FocusLock")
+          public class FocusPlugin extends Plugin {
+
+              @PluginMethod
+              public void setConfig(PluginCall call) {
+                  SharedPreferences.Editor e = getContext().getSharedPreferences("fq_focus", Context.MODE_PRIVATE).edit();
+                  e.putString("config", call.getData().toString());
+                  e.apply();
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void status(PluginCall call) {
+                  JSObject r = new JSObject();
+                  r.put("enabled", isEnabled());
+                  call.resolve(r);
+              }
+
+              @PluginMethod
+              public void openSettings(PluginCall call) {
+                  Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  getContext().startActivity(i);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void listApps(PluginCall call) {
+                  PackageManager pm = getContext().getPackageManager();
+                  Intent main = new Intent(Intent.ACTION_MAIN);
+                  main.addCategory(Intent.CATEGORY_LAUNCHER);
+                  List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
+                  JSArray arr = new JSArray();
+                  Set<String> seen = new HashSet<>();
+                  for (ResolveInfo ri : list) {
+                      String p = ri.activityInfo.packageName;
+                      if (p.equals(getContext().getPackageName()) || !seen.add(p)) continue;
+                      JSObject o = new JSObject();
+                      o.put("pkg", p);
+                      o.put("name", ri.loadLabel(pm).toString());
+                      arr.put(o);
+                  }
+                  JSObject r = new JSObject();
+                  r.put("apps", arr);
+                  call.resolve(r);
+              }
+
+              private boolean isEnabled() {
+                  String s = Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                  return s != null && s.contains(getContext().getPackageName()) && s.contains("FocusService");
+              }
+          }
+          EOF
+          cat > $J/FocusService.java <<'EOF'
+          package com.fitquest.app;
+
+          import android.accessibilityservice.AccessibilityService;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.view.accessibility.AccessibilityEvent;
+          import android.widget.Toast;
+          import java.util.Calendar;
+          import java.util.HashSet;
+          import java.util.Set;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class FocusService extends AccessibilityService {
+              private final Set<String> always = new HashSet<>();
+              private long lastKick = 0;
+
+              @Override
+              protected void onServiceConnected() {
+                  super.onServiceConnected();
+                  always.add(getPackageName());
+                  always.add("android");
+                  always.add("com.android.systemui");
+                  always.add("com.android.phone");
+                  always.add("com.android.server.telecom");
+                  always.add("com.android.incallui");
+                  always.add("com.google.android.dialer");
+                  always.add("com.samsung.android.incallui");
+                  try {
+                      PackageManager pm = getPackageManager();
+                      Intent home = new Intent(Intent.ACTION_MAIN);
+                      home.addCategory(Intent.CATEGORY_HOME);
+                      for (ResolveInfo ri : pm.queryIntentActivities(home, 0)) always.add(ri.activityInfo.packageName);
+                      Intent dial = new Intent(Intent.ACTION_DIAL);
+                      for (ResolveInfo ri : pm.queryIntentActivities(dial, 0)) always.add(ri.activityInfo.packageName);
+                  } catch (Exception e) {
+                  }
+              }
+
+              private boolean isAlways(String p) {
+                  if (always.contains(p)) return true;
+                  String l = p.toLowerCase();
+                  return l.contains("launcher") || l.contains("systemui") || l.contains("inputmethod") || l.contains("keyboard") || l.contains("honeyboard") || l.contains("emergency");
+              }
+
+              private int mins(String t, int def) {
+                  try {
+                      String[] a = t.split(":");
+                      return Integer.parseInt(a[0]) * 60 + Integer.parseInt(a[1]);
+                  } catch (Exception e) {
+                      return def;
+                  }
+              }
+
+              private String activeMode(JSONObject c) {
+                  if (c.optBoolean("studyOn", false) && c.optBoolean("studyActive", false)) return "study";
+                  if (c.optBoolean("sleepOn", false)) {
+                      Calendar cal = Calendar.getInstance();
+                      int nm = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+                      int s = mins(c.optString("sleepStart", "22:30"), 1350);
+                      int e = mins(c.optString("sleepEnd", "06:00"), 360);
+                      boolean in = s <= e ? (nm >= s && nm < e) : (nm >= s || nm < e);
+                      if (in) return "sleep";
+                  }
+                  return null;
+              }
+
+              @Override
+              public void onAccessibilityEvent(AccessibilityEvent ev) {
+                  try {
+                      if (ev == null || ev.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+                      CharSequence cs = ev.getPackageName();
+                      if (cs == null) return;
+                      String pkg = cs.toString();
+                      if (isAlways(pkg)) return;
+                      SharedPreferences sp = getSharedPreferences("fq_focus", Context.MODE_PRIVATE);
+                      String raw = sp.getString("config", null);
+                      if (raw == null) return;
+                      JSONObject c = new JSONObject(raw);
+                      if (c.optLong("unlockUntil", 0) > System.currentTimeMillis()) return;
+                      String mode = activeMode(c);
+                      if (mode == null) return;
+                      JSONArray allow = c.optJSONArray(mode + "Allow");
+                      if (allow != null) {
+                          for (int i = 0; i < allow.length(); i++) {
+                              if (pkg.equals(allow.optString(i))) return;
+                          }
+                      }
+                      long now = System.currentTimeMillis();
+                      if (now - lastKick < 600) return;
+                      lastKick = now;
+                      performGlobalAction(GLOBAL_ACTION_HOME);
+                      Toast.makeText(this, mode.equals("sleep") ? "Sleep time. Apps are locked." : "Study time. Apps are locked.", Toast.LENGTH_SHORT).show();
+                  } catch (Exception e) {
+                  }
+              }
+
+              @Override
+              public void onInterrupt() {
+              }
+          }
+          EOF
+          cat > android/app/src/main/res/xml/focus_service.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeWindowStateChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:canRetrieveWindowContent="false"
+              android:notificationTimeout="100"
+              android:description="@string/focus_service_desc" />
+          EOF
+          cat > android/app/src/main/res/values/focus_strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="focus_service_desc">FitQuest Focus Lock blocks other apps during your sleep time and study time. Apps you allow still open.</string>
+          </resources>
+          EOF
+          python3 - <<'PY'
+          M = 'android/app/src/main/AndroidManifest.xml'
+          s = open(M).read()
+          svc = '''<service android:name=".FocusService" android:exported="true" android:label="FitQuest Focus Lock" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                  <intent-filter>
+                      <action android:name="android.accessibilityservice.AccessibilityService" />
+                  </intent-filter>
+                  <meta-data android:name="android.accessibilityservice" android:resource="@xml/focus_service" />
+              </service>
+          </application>'''
+          q = '''<queries>
+                  <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+                  <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+                  <intent><action android:name="android.intent.action.DIAL" /></intent>
+              </queries>
+          </manifest>'''
+          assert '</application>' in s and '</manifest>' in s
+          s = s.replace('</application>', svc, 1)
+          s = s.replace('</manifest>', q, 1)
+          open(M, 'w').write(s)
+          PY
+          cat android/app/src/main/AndroidManifest.xml
+      - name: Build with focus lock
+        id: focus
+        continue-on-error: true
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Fallback build without focus lock
+        if: steps.focus.outcome == 'failure'
+        run: |
+          cd android_clean
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          if [ "${{ steps.focus.outcome }}" = "success" ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk out/app-debug.apk
+            echo "Focus lock: INCLUDED" > out/BUILD_INFO.txt
+          else
+            cp android_clean/app/build/outputs/apk/debug/app-debug.apk out/app-debug.apk
+            echo "Focus lock: NOT included (native part failed to build)" > out/BUILD_INFO.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitQuest-apk
+          path: out
