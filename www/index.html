@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060D">
+<title>FitQuest</title>
+<style>
+:root{--ac:#4DA3FF;--bg:#04060D;--card:rgba(9,18,42,.84);--line:rgba(77,163,255,.45);--mut:#7FA2D6;--txt:#DCEBFF;--gold:#FFD76A;--red:#FF5D6C;--green:#3DDC97}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:88px;min-height:100vh;background:radial-gradient(ellipse at 50% -8%,#10275a 0,#070d20 45%,#04060D 80%) fixed}
+#app{max-width:480px;margin:0 auto;padding:14px}
+h1,h2,h3{margin:0 0 6px;font-weight:600}
+h1{font-size:30px;letter-spacing:.04em}
+h2{font-size:22px}
+.sub{font-size:13px;color:var(--mut)}
+.win{position:relative;background:var(--card);border:1px solid var(--line);padding:12px 14px;margin:12px 0;box-shadow:inset 0 0 22px rgba(77,163,255,.07),0 0 14px color-mix(in srgb,var(--ac) 30%,transparent)}
+.win::before,.win::after{content:'';position:absolute;width:10px;height:10px;border:2px solid var(--ac)}
+.win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.wt{font-size:11px;letter-spacing:.2em;color:var(--ac);text-transform:uppercase;margin-bottom:6px;text-shadow:0 0 8px var(--ac)}
+.q{border-left:3px solid var(--c,var(--ac))}
+.tap{cursor:pointer}
+.big{text-align:center}
+.time{font-size:54px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums;text-shadow:0 0 18px var(--ac)}
+.bar{height:8px;background:rgba(77,163,255,.14);margin:8px 0;overflow:hidden;border-radius:2px}
+.bar>i{display:block;height:100%;background:var(--c,var(--ac));box-shadow:0 0 10px var(--c,var(--ac));transition:width .4s}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;background:linear-gradient(180deg,#2a74e6,#1747a8);color:#fff;border:1px solid var(--ac);border-radius:4px;padding:13px;font-size:15px;font-weight:600;letter-spacing:.06em;box-shadow:0 0 14px rgba(77,163,255,.5)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.chip{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
+.chip.on{background:var(--ac);color:#04121f;border-color:var(--ac);box-shadow:0 0 12px var(--ac)}
+.head{display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;letter-spacing:.06em}
+input,textarea{width:100%;background:rgba(4,10,28,.9);color:var(--txt);border:1px solid var(--line);border-radius:3px;padding:11px;font-size:16px}
+input:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 10px var(--ac)}
+textarea{min-height:80px;font-family:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(5,9,22,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;letter-spacing:.05em}
+nav button span{font-size:20px}
+nav button.on{color:var(--ac);text-shadow:0 0 10px var(--ac)}
+.sw{display:flex;gap:12px;margin-top:6px}
+.sw b{width:34px;height:34px;border-radius:50%;border:3px solid transparent;display:block}
+.sw b.on{border-color:#fff}
+.ok{color:var(--green)}
+.warnw{border-color:var(--red);box-shadow:0 0 14px rgba(255,93,108,.4)}
+.warnw .wt{color:var(--red);text-shadow:0 0 8px var(--red)}
+.hero{position:relative;height:150px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 16px color-mix(in srgb,var(--ac) 35%,transparent)}
+.hero.tall{height:230px}
+.heroart,.heroart svg,.herophoto{position:absolute;inset:0;width:100%;height:100%}
+.herophoto{background-size:cover;background-position:center}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,13,0) 30%,rgba(4,6,13,.92) 100%)}
+.herotxt{position:absolute;left:14px;right:14px;bottom:10px;z-index:2}
+.herotxt h1,.herotxt h2{text-shadow:0 0 14px var(--ac)}
+.lvlwin{display:flex;gap:14px;align-items:center}
+.ringwrap{position:relative;width:116px;height:116px;flex:none}
+.ringwrap svg{filter:drop-shadow(0 0 6px var(--ac))}
+.ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringc span{font-size:10px;letter-spacing:.25em;color:var(--mut)}
+.ringc b{font-size:40px;line-height:1;text-shadow:0 0 16px var(--ac)}
+.lvlinfo{flex:1;min-width:0}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ac);color:#04121f;font-weight:600;padding:10px 18px;border-radius:4px;z-index:40;display:none;box-shadow:0 0 14px var(--ac)}
+#overlay:not(:empty){position:fixed;inset:0;background:rgba(2,4,12,.94);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.alert{position:relative;width:100%;max-width:400px;text-align:center}
+.alert .win{padding:22px 18px;animation:pop .35s ease-out}
+.alert h1{font-size:34px;color:var(--gold);text-shadow:0 0 18px var(--gold);letter-spacing:.1em;margin:4px 0 8px}
+.alert .ico{font-size:54px;animation:pulse 1s infinite}
+.alert .clock{font-size:46px;font-weight:600;text-shadow:0 0 20px var(--ac);letter-spacing:.05em}
+.alert p{font-size:15px;color:var(--txt);margin:4px 0 8px}
+.alert.warn .win{border-color:var(--red);box-shadow:0 0 22px rgba(255,93,108,.5)}
+.alert.warn .wt{color:var(--red)}
+.alert.warn h1{color:var(--red);text-shadow:0 0 18px var(--red)}
+.alert.alarm .win{animation:pop .35s ease-out,ring 1.2s infinite .35s}
+.lvlnum{font-size:96px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 30px var(--ac),0 0 60px var(--ac);animation:pop .6s ease-out}
+.rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(77,163,255,.22) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:spin 16s linear infinite;pointer-events:none}
+.pt{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:rise 3s linear infinite;pointer-events:none}
+.pu{position:relative;height:200px;margin:-8px 0 0}
+.pu .aura{position:absolute;left:50%;bottom:8px;width:130px;height:180px;margin-left:-65px;background:radial-gradient(ellipse at 50% 78%,#fff6c9 0,var(--gold) 22%,rgba(255,215,106,.5) 42%,rgba(77,163,255,.25) 62%,transparent 74%);border-radius:50% 50% 45% 45%;filter:blur(5px);animation:flame .3s infinite alternate}
+.pu .beam{position:absolute;left:50%;bottom:0;width:80px;height:100%;margin-left:-40px;background:linear-gradient(0deg,rgba(255,215,106,.95),rgba(255,215,106,0));transform-origin:bottom;animation:beam 1.1s ease-out both}
+.pu .wave{position:absolute;left:50%;bottom:22px;width:20px;height:20px;margin-left:-10px;border:3px solid var(--gold);border-radius:50%;opacity:0;animation:wave 1.8s ease-out infinite}
+.pu svg{position:absolute;inset:0;width:100%;height:100%}
+.pu .fig{filter:drop-shadow(0 0 8px var(--gold))}
+.bolt{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 4px #9fd0ff);animation:bolt .9s infinite}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .7s ease-out forwards;z-index:5}
+.alert.lvl{animation:shake .45s 3}
+@keyframes flame{from{transform:scale(1,.9);opacity:.8}to{transform:scale(1.15,1.1);opacity:1}}
+@keyframes beam{from{transform:scaleY(0);opacity:1}to{transform:scaleY(1);opacity:.55}}
+@keyframes wave{0%{transform:scale(1);opacity:.9}100%{transform:scale(16,5);opacity:0}}
+@keyframes bolt{0%,60%,100%{opacity:0}65%,80%{opacity:1}}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.pk{max-width:480px;margin:0 auto}
+.pl{margin:10px 0 80px}
+.pi{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);margin:0;font-size:15px;color:var(--txt);letter-spacing:0}
+.pi input{width:auto}
+.pkbar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.pkfoot{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#picker:not(:empty){position:fixed;inset:0;z-index:35;background:var(--bg);padding:14px;overflow:auto}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes ring{0%,100%{box-shadow:0 0 14px var(--ac)}50%{box-shadow:0 0 46px var(--ac)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="overlay"></div>
+<div id="picker"></div>
+<input type="file" id="heroFile" accept="image/*" hidden>
+<script>
+const KEY='fitquest_v1',HKEY='fitquest_hero';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const defSet=()=>({waterGoal:3000,waterStep:250,waterEvery:60,exMin:60,studyHr:2,wake:'06:00',sleep:'22:30',accent:'#4DA3FF',sound:true,penalty:20,focus:{sleepOn:false,studyOn:false,sleepAllow:[],studyAllow:[],names:{}},bonus:'Stretch 5 min | 5\nPlank 2 min | 10\nWalk 10 min | 10'});
+const newDay=()=>({date:todayStr(),exSec:0,stSec:0,water:0,bonus:[],exXp:false,stXp:false,wtXp:false,woke:false,slept:false});
+const fresh=()=>({v:1,last:todayStr(),profile:null,set:defSet(),xp:0,level:1,streak:0,day:newDay(),t:{ex:null,st:null},fired:{},nextWater:0,view:'home'});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.set=Object.assign(defSet(),s.set);return s}}catch(e){}return fresh()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushFocus()}
+const getHero=()=>{try{return localStorage.getItem(HKEY)}catch(e){return null}};
+const need=l=>100+(l-1)*50;
+const RANKS=['E','D','C','B','A','S'];
+const rank=()=>RANKS[Math.min(5,Math.floor((S.level-1)/5))];
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
+const bar=(p,c)=>`<div class="bar" style="--c:${c||'var(--ac)'}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+const secs=k=>S.t[k]?Math.floor((Date.now()-S.t[k])/1000):0;
+const exTotal=()=>S.day.exSec+secs('ex');
+const stTotal=()=>S.day.stSec+secs('st');
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const BL=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BluetoothLe;
+const FL=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FocusLock;
+
+function applyAccent(){document.documentElement.style.setProperty('--ac',S.set.accent)}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+
+/* ---------- sounds (generated in the app, no files needed) ---------- */
+const SR=22050,NOTE={C4:261.63,E4:329.63,G4:392,C5:523.25,E5:659.25,G5:783.99,C6:1046.5};
+function seg(f0,f1,d,v,dec){const n=Math.floor(SR*d),o=new Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/SR;ph+=2*Math.PI*(f0+(f1-f0)*i/n)/SR;o[i]=(Math.sin(ph)+.35*Math.sin(2*ph)+.12*Math.sin(3*ph))*Math.min(1,t/.008)*Math.exp(-dec*t/d)*v}return o}
+const rest=d=>new Array(Math.floor(SR*d)).fill(0);
+function makeWav(a){let m=0;for(const x of a)m=Math.max(m,Math.abs(x));m=m||1;const n=a.length,b=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)b.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,SR,true);b.setUint32(28,SR*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.round(a[i]/m*30000),true);
+  return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))}
+const SND={};
+function sndUrl(t){if(SND[t])return SND[t];let a=[];
+  if(t==='wake'){for(const k of['C5','E5','G5','C6','G5','E5','G5','C6'])a=a.concat(seg(NOTE[k],NOTE[k],.22,1,2.5));a=a.concat(rest(.6))}
+  else if(t==='sleep'){for(const k of['G4','E4','C4','E4','G4','C5','G4','E4'])a=a.concat(seg(NOTE[k],NOTE[k],1,.8,4))}
+  else if(t==='water'){a=seg(900,1500,.14,1,5).concat(rest(.05),seg(1000,1700,.14,1,5),rest(.05),seg(700,1200,.22,1,5),rest(.6))}
+  else{const up=seg(90,1100,1.4,.9,-1.2),n=up.length;for(let i=0;i<n;i++)up[i]+=(Math.random()*2-1)*.25*(i/n);const hit=seg(NOTE.C6,NOTE.C6,1.2,1,3),h2=seg(NOTE.G5,NOTE.G5,1.2,.7,3),h3=seg(NOTE.C5,NOTE.C5,1.2,.8,3);a=up.concat(hit.map((x,i)=>x+h2[i]+h3[i]))}
+  return SND[t]=makeWav(a)}
+let aud=null;
+function playSnd(t,loop){stopSnd();if(!S.set.sound||!t)return;try{aud=new Audio(sndUrl(t));aud.loop=!!loop;aud.volume=1;const p=aud.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function stopSnd(){try{if(aud){aud.pause();aud=null}}catch(e){}}
+
+/* ---------- alert windows (alarm, level up, warnings) ---------- */
+const Q=[];
+function showAlert(o){if($('#overlay').innerHTML){Q.push(o);return}
+  const clock=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  let body;
+  if(o.kind==='lvl'){let p='';for(let i=0;i<18;i++)p+=`<i class="pt" style="left:${Math.round(Math.random()*100)}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2.5+Math.random()*2).toFixed(2)}s"></i>`;
+    body=`<div class="flash"></div><div class="rays"></div>${p}<div class="alert lvl"><div class="win"><div class="wt">[ ${esc(o.tag||'System')} ]</div><div class="pu"><div class="beam"></div><div class="aura"></div><i class="wave"></i><i class="wave" style="animation-delay:.6s"></i><i class="wave" style="animation-delay:1.2s"></i><svg viewBox="0 0 300 200"><polyline class="bolt" points="70,10 90,60 76,64 104,120"/><polyline class="bolt" style="animation-delay:.3s" points="232,14 212,66 226,70 196,126"/><polyline class="bolt" style="animation-delay:.6s" points="150,0 140,40 156,46 144,90"/><g class="fig" fill="#02040a"><circle cx="150" cy="78" r="11"/><path d="M137 92h26l7 44h-11l-2 50h-9l-2-38-2 38h-9l-2-50h-11z"/><path d="M138 96L108 124L116 132L144 106Z"/><path d="M162 96L192 124L184 132L156 106Z"/><circle cx="110" cy="130" r="7"/><circle cx="190" cy="130" r="7"/></g><path d="M146 77h4M153 77h4" stroke="#fff" stroke-width="2"/></svg></div><h1>POWER UP!</h1><div class="lvlnum">${esc(o.big)}</div><p>${esc(o.msg)}</p><div class="row"><button class="btn" data-a="ringok">${esc(o.ok||'Continue')}</button></div></div></div>`}
+  else body=`<div class="alert ${o.kind||'alarm'}"><div class="win"><div class="wt">[ ${esc(o.tag||'Alert')} ]</div><div class="ico">${o.icon||'⏰'}</div>${o.kind==='alarm'?`<div class="clock">${clock}</div>`:''}<h1>${esc(o.title)}</h1><p>${esc(o.msg)}</p><div class="row"><button class="btn" data-a="ringok">${esc(o.ok||'OK')}</button><button class="btn ghost" data-a="ringclose">Close</button></div></div></div>`;
+  $('#overlay').innerHTML=body;showAlert.fn=o.fn||null;
+  playSnd(o.sound,o.loop);
+  try{navigator.vibrate&&navigator.vibrate(o.loop?[500,250,500,250,500,250,800]:[200])}catch(e){}}
+function closeRing(){stopSnd();$('#overlay').innerHTML='';if(Q.length)showAlert(Q.shift())}
+
+function showAlarm(type,quiet){
+  const nm=(S.profile&&S.profile.name)||'Player';
+  const C={
+   wake:{tag:'Alarm',icon:'☀️',title:'WAKE UP',msg:'A new day has begun, '+nm+'. Rise and complete your quests.',ok:"I'm up",sound:'wake',loop:true,fn:()=>{if(!S.day.woke){S.day.woke=true;save();addXP(10)}render()}},
+   sleep:{tag:'Alarm',icon:'🌙',title:'SLEEP TIME',msg:'Rest now. Recovery makes you stronger tomorrow.',ok:'Going to sleep',sound:'sleep',loop:true,fn:()=>{if(!S.day.slept){S.day.slept=true;save();addXP(10)}render()}},
+   water:{tag:'Reminder',icon:'💧',title:'DRINK WATER',msg:'Replenish '+S.set.waterStep+' ml. Stay hydrated.',ok:'Drank '+S.set.waterStep+' ml',sound:'water',loop:false,fn:()=>logWater(S.set.waterStep)}}[type];
+  if(!C)return;showAlert(Object.assign({kind:'alarm'},C,quiet?{sound:null,loop:false}:{}))}
+
+const MILE=['Small steps, big results. Keep going!','You are building a real habit.','Discipline beats motivation. Proud of you!','Your future self says thank you.','Legend mode unlocked. Keep the streak alive!'];
+function addXP(n){const before=S.level;S.last=todayStr();S.xp+=n;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++}save();toast('+'+n+' XP');
+  if(S.level>before){let m=0;for(let l=before+1;l<=S.level;l++)if(l%5===0)m=l;
+    showAlert({kind:'lvl',tag:m?'Milestone':'System',big:S.level,msg:m?MILE[(m/5-1)%MILE.length]:'You are now '+('AES'.includes(rank())?'an ':'a ')+rank()+'-Rank Player.',ok:'Continue',sound:'levelup',loop:false})}}
+
+/* ---------- game rules ---------- */
+const dayNum=d=>Math.round(new Date(d+'T00:00:00').getTime()/86400000);
+function penalty(){
+  if(!S.last){S.last=todayStr();save()}
+  const w=Math.floor((dayNum(todayStr())-dayNum(S.last))/7);
+  if(w>0){const old=S.level;S.level=Math.max(1,S.level-w);S.xp=0;S.streak=0;
+    const d=new Date(S.last+'T00:00:00');d.setDate(d.getDate()+w*7);S.last=d.toLocaleDateString('en-CA');save();
+    if(S.level<old)showAlert({kind:'warn',tag:'Penalty',icon:'⚠️',title:'LEVEL DROPPED',msg:'No quests for a week. Level '+old+' to '+S.level+'. Start again today!',ok:'Let us go'});render()}
+}
+function rollover(){const td=todayStr();if(S.day.date!==td){
+  const gap=Math.max(1,Math.round((new Date(td)-new Date(S.day.date))/86400000));
+  const missed=(S.day.exXp?0:1)+(gap-1);
+  if(missed>0)S.streak=0;
+  S.day=newDay();S.fired={};S.t={ex:null,st:null};
+  let msg='';
+  if(missed>0&&S.set.penalty>0){const p=missed*S.set.penalty;S.xp-=p;while(S.xp<0&&S.level>1){S.level--;S.xp+=need(S.level)}if(S.xp<0)S.xp=0;msg='You missed '+missed+' day(s) of workout: -'+p+' XP'}
+  save();render();if(msg)showAlert({kind:'warn',tag:'Penalty',icon:'⚠️',title:'MISSED WORKOUT',msg:msg+'. You are Level '+S.level+'. Get back on track!',ok:'OK'})}}
+function bank(k){if(S.t[k]){S.day[k+'Sec']+=secs(k);S.t[k]=null}}
+function checkDone(){
+  if(!S.day.exXp&&exTotal()>=S.set.exMin*60){bank('ex');S.day.exXp=true;S.streak++;save();addXP(30);render()}
+  if(!S.day.stXp&&stTotal()>=S.set.studyHr*3600){bank('st');S.day.stXp=true;save();addXP(30);render()}
+}
+function logWater(ml){
+  S.day.water=Math.max(0,S.day.water+ml);
+  if(ml>0)addXP(2);
+  if(!S.day.wtXp&&S.day.water>=S.set.waterGoal){S.day.wtXp=true;save();addXP(20)}
+  save();render()
+}
+function alarms(){
+  if(LN())return;
+  const n=new Date(),nm=n.getHours()*60+n.getMinutes(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+  const due=t=>{const d=nm-mins(t);return d>=0&&d<=5};
+  if(due(S.set.wake)&&!S.fired.wake){S.fired.wake=1;save();showAlarm('wake')}
+  if(due(S.set.sleep)&&!S.fired.sleep){S.fired.sleep=1;save();showAlarm('sleep')}
+  if(!S.nextWater)S.nextWater=Date.now()+S.set.waterEvery*60000;
+  if(Date.now()>=S.nextWater){
+    S.nextWater=Date.now()+S.set.waterEvery*60000;save();
+    if(hm>=S.set.wake&&hm<S.set.sleep&&!$('#overlay').innerHTML)showAlarm('water')
+  }
+}
+function tick(){if(!S.profile)return;penalty();rollover();checkDone();alarms();
+  const g=S.set.exMin*60,e=$('#exT');if(e){e.textContent=fmt(g-exTotal());const b=$('#exB');if(b)b.style.width=Math.min(100,exTotal()/g*100)+'%'}
+  const sg=S.set.studyHr*3600,s=$('#stT');if(s){s.textContent=fmt(stTotal());const b=$('#stB');if(b)b.style.width=Math.min(100,stTotal()/sg*100)+'%'}}
+
+/* ---------- screens ---------- */
+const NAV=[['home','🏠','Home'],['exercise','💪','Workout'],['water','💧','Water'],['study','📚','Study'],['settings','⚙️','Settings']];
+function bonuses(){return S.set.bonus.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[a,b]=l.split('|');return{n:(a||'').trim(),x:parseInt(b)||5}})}
+function heroArt(){const h=getHero();if(h)return `<div class="herophoto" style="background-image:url('${h}')"></div>`;
+  let st='';for(let i=0;i<40;i++)st+=`<circle cx="${(i*97)%400}" cy="${(i*53)%110}" r="${i%5?0.7:1.3}" fill="#CFE3FF" opacity="${0.35+(i%4)*0.15}"/>`;
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1c4a"/><stop offset="1" stop-color="#04060D"/></linearGradient><radialGradient id="au"><stop offset="0" stop-color="#4DA3FF" stop-opacity=".7"/><stop offset="1" stop-color="#4DA3FF" stop-opacity="0"/></radialGradient></defs><rect width="400" height="200" fill="url(#sk)"/>${st}<circle cx="318" cy="48" r="44" fill="#4DA3FF" opacity=".12"/><circle cx="318" cy="48" r="24" fill="#DCEBFF"/><path d="M0 150L60 100L110 140L170 85L230 140L290 105L350 145L400 110V200H0Z" fill="#0b1633"/><ellipse cx="236" cy="108" rx="46" ry="60" fill="url(#au)"/><path d="M0 182L80 140L150 176L236 128L320 172L400 150V200H0Z" fill="#050a1a"/><circle cx="236" cy="92" r="6" fill="#02040a"/><path d="M229 99h14l5 24h-8l-1-9h-2l-1 9h-8z" fill="#02040a"/><path d="M232 91h3M238 91h3" stroke="#7fc3ff" stroke-width="1.6"/></svg>`}
+function paintHero(){document.querySelectorAll('.heroart').forEach(e=>e.innerHTML=heroArt())}
+const heroBtns=()=>`<div class="row"><button class="btn ghost" data-a="hero">Choose hero image</button>${getHero()?'<button class="btn ghost" data-a="herodel">Remove</button>':''}</div>`;
+
+function vLogin(){return `<div class="hero tall"><div class="heroart">${heroArt()}</div><div class="herotxt"><div class="wt">[ Player registration ]</div><h1>FitQuest</h1><div class="sub">Level up your daily life</div></div></div>
+${heroBtns()}
+<div class="win"><div class="wt">Player data</div>
+<label>Name</label><input data-p="name" value="Bala" placeholder="Bala">
+<div class="g2"><div><label>Age</label><input data-p="age" type="number" inputmode="numeric"></div><div><label>Height (cm)</label><input data-p="height" type="number" inputmode="numeric"></div></div>
+<div class="g2"><div><label>Weight (kg)</label><input data-p="weight" type="number" inputmode="numeric"></div><div><label>Study time (hr/day)</label><input data-p="study" type="number" inputmode="decimal" value="2"></div></div>
+<div class="row"><button class="btn" data-a="login">Start game</button></div></div>`}
+
+function vHome(){const d=S.day,s=S.set,p=S.xp/need(S.level),C=2*Math.PI*54,left=7-(dayNum(todayStr())-dayNum(S.last||todayStr()));
+  return `<div class="hero"><div class="heroart">${heroArt()}</div><div class="herotxt"><div class="wt">[ Player ]</div><h2 style="margin:0">${esc(S.profile.name)}</h2><div class="sub">${rank()}-Rank · 🔥 ${S.streak} day streak</div></div></div>
+  <div class="win lvlwin"><div class="ringwrap"><svg viewBox="0 0 132 132" width="116" height="116"><circle cx="66" cy="66" r="54" fill="none" style="stroke:rgba(77,163,255,.18)" stroke-width="8"/><circle cx="66" cy="66" r="54" fill="none" style="stroke:var(--ac)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 66 66)"/></svg><div class="ringc"><span>LEVEL</span><b>${S.level}</b></div></div>
+  <div class="lvlinfo"><div class="wt">[ Status ]</div><div style="font-size:15px">XP <b>${S.xp}</b> / ${need(S.level)}</div>${bar(p*100)}<div class="sub">${need(S.level)-S.xp} XP to level ${S.level+1}</div></div></div>
+  ${left<=3?`<div class="win warnw"><div class="wt">[ Warning ]</div>Do any quest to stay safe. Level drops in ${left} day${left==1?'':'s'} if you stay inactive.</div>`:''}
+  <div class="wt" style="margin-top:16px">[ Daily quests ]</div>
+  <div class="win q tap" style="--c:#FF8A3D" data-a="go" data-v="exercise"><b>💪 Workout</b> ${d.exXp?'<span class="ok">COMPLETE</span>':''}<div class="sub">${Math.floor(exTotal()/60)}/${s.exMin} min · +30 XP</div>${bar(exTotal()/(s.exMin*60)*100,'#FF8A3D')}</div>
+  <div class="win q tap" style="--c:#4DA3FF" data-a="go" data-v="water"><b>💧 Water</b> ${d.wtXp?'<span class="ok">COMPLETE</span>':''}<div class="sub">${d.water}/${s.waterGoal} ml · +20 XP</div>${bar(d.water/s.waterGoal*100,'#4DA3FF')}</div>
+  <div class="win q tap" style="--c:#8B6BFF" data-a="go" data-v="study"><b>📚 Study</b> ${d.stXp?'<span class="ok">COMPLETE</span>':''}<div class="sub">${Math.floor(stTotal()/60)}/${Math.round(s.studyHr*60)} min · +30 XP</div>${bar(stTotal()/(s.studyHr*3600)*100,'#8B6BFF')}</div>
+  <div class="win q" style="--c:#FF5FA2"><b>⏰ Alarms</b><div class="sub">Wake ${s.wake} ${d.woke?'<span class="ok">✓</span>':''} · Sleep ${s.sleep} ${d.slept?'<span class="ok">✓</span>':''}</div></div>
+  <div class="row"><button class="btn" data-a="water" data-v="${s.waterStep}">Log water +${s.waterStep} ml</button></div>`}
+
+function vExercise(){const g=S.set.exMin*60,t=exTotal(),done=S.day.exXp;
+  let b='';if(done){b='<div class="wt" style="margin-top:16px">[ Bonus quests ]</div>'+bonuses().map((x,i)=>{const c=S.day.bonus.includes(i);return `<div class="win q" style="--c:${c?'#3DDC97':'#4DA3FF'}"><div class="head"><div><b>${esc(x.n)}</b><div class="sub">+${x.x} XP</div></div><button class="chip ${c?'on':''}" data-a="bonus" data-i="${i}">${c?'Done ✓':'Done?'}</button></div></div>`}).join('')}
+  return `<h2>Workout quest</h2><div class="win big"><div class="time" id="exT">${fmt(g-t)}</div><div class="sub">${S.set.exMin} min goal · ${done?'Main quest complete +30 XP':'time left'}</div>
+  <div class="bar" style="--c:#FF8A3D"><i id="exB" style="width:${Math.min(100,t/g*100)}%"></i></div>
+  <div class="row"><button class="btn" data-a="timer" data-k="ex">${S.t.ex?'Pause':(t>0?'Resume':'Start')}</button><button class="btn ghost" data-a="exfinish">Mark done</button></div>
+  <div class="row" style="justify-content:center"><button class="chip ${S.set.exMin==30?'on':''}" data-a="exmin" data-v="30">30 min</button><button class="chip ${S.set.exMin==60?'on':''}" data-a="exmin" data-v="60">1 hr</button></div></div>${b}`}
+
+function vWater(){const d=S.day,s=S.set;
+  return `<h2>Water quest</h2><div class="win big"><div class="time">${d.water}<span style="font-size:20px"> / ${s.waterGoal} ml</span></div>${bar(d.water/s.waterGoal*100,'#4DA3FF')}<div class="sub">Reminder every ${s.waterEvery} min while you're awake</div>
+  <div class="row"><button class="btn" data-a="water" data-v="${s.waterStep}">+${s.waterStep} ml</button><button class="btn ghost" data-a="water" data-v="-${s.waterStep}">Undo</button></div>
+  <label>Custom amount (ml)</label><div class="row" style="margin-top:0"><input id="wc" type="number" inputmode="numeric" placeholder="330" style="flex:2"><button class="btn" data-a="watercustom">Add</button></div></div>`}
+
+function vStudy(){const sg=S.set.studyHr*3600,t=stTotal();
+  return `<h2>Study quest</h2><div class="win big"><div class="time" id="stT">${fmt(t)}</div><div class="sub">Goal ${S.set.studyHr} hr · ${S.day.stXp?'Quest complete +30 XP':'timer counts up'}</div>
+  <div class="bar" style="--c:#8B6BFF"><i id="stB" style="width:${Math.min(100,t/sg*100)}%"></i></div>
+  <div class="row"><button class="btn" data-a="timer" data-k="st">${S.t.st?'Pause':(t>0?'Resume':'Start')}</button></div></div>`}
+
+const COLORS=['#4DA3FF','#8B6BFF','#3DDC97','#FF8A3D','#FF5FA2'];
+function vSettings(){const s=S.set,p=S.profile,f=s.focus||{};
+  const allowNames=k=>{const a=f[k]||[];return a.length?a.map(x=>(f.names&&f.names[x])||x).join(', '):'none (everything blocked)'};
+  return `<h2>Settings</h2><p class="sub">Change anything here. Saved automatically.</p>
+  <div class="win"><div class="wt">Profile</div>
+  <label>Name</label><input data-p="name" value="${esc(p.name)}">
+  <div class="g2"><div><label>Age</label><input data-p="age" type="number" value="${esc(p.age)}"></div><div><label>Height (cm)</label><input data-p="height" type="number" value="${esc(p.height)}"></div></div>
+  <label>Weight (kg)</label><input data-p="weight" type="number" value="${esc(p.weight)}">${heroBtns()}</div>
+  <div class="win"><div class="wt">Workout</div><label>Daily goal (minutes)</label><input data-k="exMin" type="number" value="${s.exMin}"><label>Missed-day penalty (XP lost per missed workout day)</label><input data-k="penalty" type="number" value="${s.penalty}">
+  <label>Bonus quests (one per line: Name | XP)</label><textarea data-k="bonus">${esc(s.bonus)}</textarea></div>
+  <div class="win"><div class="wt">Water</div><div class="g2"><div><label>Daily goal (ml)</label><input data-k="waterGoal" type="number" value="${s.waterGoal}"></div><div><label>Per tap (ml)</label><input data-k="waterStep" type="number" value="${s.waterStep}"></div></div>
+  <label>Remind every (minutes)</label><input data-k="waterEvery" type="number" value="${s.waterEvery}"></div>
+  <div class="win"><div class="wt">Study</div><label>Daily goal (hours)</label><input data-k="studyHr" type="number" step="0.5" value="${s.studyHr}"></div>
+  <div class="win"><div class="wt">Alarms</div><div class="g2"><div><label>Wake up</label><input data-k="wake" type="time" value="${s.wake}"></div><div><label>Sleep</label><input data-k="sleep" type="time" value="${s.sleep}"></div></div>
+  <label><input type="checkbox" data-k="sound" ${s.sound?'checked':''} style="width:auto"> Alarm sound</label>
+  <div class="sub" style="margin-top:10px">Test the alarm screen and sound</div>
+  <div class="row"><button class="btn ghost" data-a="test" data-v="wake">Wake</button><button class="btn ghost" data-a="test" data-v="sleep">Sleep</button><button class="btn ghost" data-a="test" data-v="water">Water</button></div>
+  <div class="row"><button class="btn ghost" data-a="testnative">Test real notification (10 sec)</button><button class="btn ghost" data-a="notif">Allow notifications</button></div></div>
+  <div class="win"><div class="wt">Focus lock</div>
+  <div class="sub">Blocks other apps during sleep time and study time. Apps you allow still open.</div>
+  ${!FL()?'<div class="sub" style="margin-top:8px;color:var(--red)">Not available in this build. Install the latest APK.</div>':`<div style="margin-top:8px">Service: ${FOCUS_ON===null?'checking...':FOCUS_ON?'<b class="ok">ON</b>':'<b style="color:var(--red)">OFF</b>'}</div>
+  ${FOCUS_ON?'':'<div class="row"><button class="btn" data-a="fenable">Turn on Focus Lock</button></div><div class="sub" style="margin-top:6px">Opens Accessibility settings. Find "FitQuest Focus Lock", turn it on, press Allow. If it is greyed out: Phone Settings, Apps, FitQuest, three dots, Allow restricted settings.</div>'}
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px;color:var(--txt)"><input type="checkbox" data-f="sleepOn" ${f.sleepOn?'checked':''} style="width:auto"> Sleep lock (${s.sleep} to ${s.wake})</label>
+  <div class="sub">Allowed: ${esc(allowNames('sleepAllow'))}</div>
+  <div class="row"><button class="btn ghost" data-a="fpick" data-v="sleep">Choose allowed apps (sleep)</button></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px;color:var(--txt)"><input type="checkbox" data-f="studyOn" ${f.studyOn?'checked':''} style="width:auto"> Study lock (while study timer runs)</label>
+  <div class="sub">Allowed: ${esc(allowNames('studyAllow'))}</div>
+  <div class="row"><button class="btn ghost" data-a="fpick" data-v="study">Choose allowed apps (study)</button></div>
+  <div class="row"><button class="btn ghost" data-a="funlock" style="color:#FF7D89">${(S.unlockUntil||0)>Date.now()?'Unlocked for '+Math.ceil((S.unlockUntil-Date.now())/60000)+' more min':'Emergency unlock 10 min (-30 XP)'}</button></div>`}</div>
+  <div class="win"><div class="wt">Watch test (Bluetooth)</div>
+  <div class="sub">Scan nearby Bluetooth devices, connect your watch and see what data it sends. Close the Da Fit app and disconnect the watch from it first.</div>
+  ${!BL()?'<div class="sub" style="margin-top:8px;color:var(--red)">Not available in this build. Install the latest APK.</div>':`<div class="row"><button class="btn" data-a="wscan">Scan</button><button class="btn ghost" data-a="wstop">Stop</button></div>
+  <div id="wdevs" style="margin-top:8px"></div>
+  <div id="whr" style="text-align:center;font-size:44px;font-weight:600;text-shadow:0 0 18px var(--ac)"></div>
+  <pre id="wlog" style="white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--mut);max-height:280px;overflow:auto;margin:8px 0 0"></pre>
+  <div class="row"><button class="btn ghost" data-a="wcopy">Copy report</button><button class="btn ghost" data-a="wdisc">Disconnect</button></div>`}</div>
+  <div class="win"><div class="wt">Theme color</div><div class="sw">${COLORS.map(c=>`<b data-a="accent" data-v="${c}" class="${s.accent===c?'on':''}" style="background:${c}"></b>`).join('')}</div></div>
+  ${LN()?'<div class="sub">Alarms and water reminders work even when the app is closed. If you hear no sound, check the phone is not on silent and raise the ringtone volume.</div>':'<div class="win warnw"><div class="wt">Web version</div>Alarms ring only while this page is open. Install the APK for background alarms.</div>'}
+  <div class="row"><button class="btn ghost" data-a="reset" style="color:#FF7D89">Reset all data</button></div>`}
+
+function render(){
+  if(!S.profile){$('#app').innerHTML=vLogin();return}
+  const v=S.view;const body={home:vHome,exercise:vExercise,water:vWater,study:vStudy,settings:vSettings}[v]();
+  $('#app').innerHTML=body+`<nav>${NAV.map(n=>`<button class="${v===n[0]?'on':''}" data-a="go" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join('')}</nav>`;
+  if(v==='settings')wPaint();
+}
+
+/* ---------- focus lock (APK only) ---------- */
+let FOCUS_ON=null;
+function pushFocus(){const f=FL();if(!f||!S||!S.profile)return;const c=S.set.focus||{};
+  try{f.setConfig({sleepOn:!!c.sleepOn,sleepStart:S.set.sleep,sleepEnd:S.set.wake,sleepAllow:c.sleepAllow||[],studyOn:!!c.studyOn,studyActive:!!(S.t&&S.t.st),studyAllow:c.studyAllow||[],unlockUntil:S.unlockUntil||0})}catch(e){}}
+async function refreshFocus(){const f=FL();if(!f)return;try{const r=await f.status();const v=!!r.enabled;if(v!==FOCUS_ON){FOCUS_ON=v;if(S.profile&&S.view==='settings'&&!$('#picker').innerHTML)render()}}catch(e){}}
+const PK={mode:'',apps:[],sel:new Set()};
+async function openPicker(mode){const f=FL();if(!f){toast('Only in the APK');return}
+  let apps=[];try{apps=(await f.listApps()).apps||[]}catch(e){toast('Could not load apps');return}
+  apps.sort((a,b)=>a.name.localeCompare(b.name));PK.mode=mode;PK.apps=apps;PK.sel=new Set((S.set.focus||{})[mode+'Allow']||[]);
+  $('#picker').innerHTML=`<div class="pk"><div class="pkbar"><div class="wt">[ Allowed apps: ${mode} ]</div><input id="pq" placeholder="Search apps"></div><div class="pl" id="pl"></div></div><div class="pkfoot"><button class="btn" data-a="pkdone" style="width:100%">Done</button></div>`;
+  renderPickList('')}
+function renderPickList(q){const l=PK.apps.filter(a=>a.name.toLowerCase().includes(q.toLowerCase()));
+  $('#pl').innerHTML=l.map(a=>`<label class="pi"><input type="checkbox" data-pk="${esc(a.pkg)}" ${PK.sel.has(a.pkg)?'checked':''}><span>${esc(a.name)}</span></label>`).join('')||'<div class="sub">No apps found</div>'}
+function closePicker(save_){if(save_){const c=S.set.focus;c[PK.mode+'Allow']=[...PK.sel];c.names=c.names||{};PK.apps.forEach(a=>{if(PK.sel.has(a.pkg))c.names[a.pkg]=a.name});save()}$('#picker').innerHTML='';render()}
+
+/* ---------- watch bluetooth test ---------- */
+const W={devs:{},log:[],id:null,hr:null,lis:null,hrl:null,st:null};
+const SVN={'1800':'Generic Access','1801':'Generic Attribute','180a':'Device Info','180d':'HEART RATE','180f':'Battery','1814':'Running Speed','1816':'Cycling','181d':'Weight','fee7':'Tencent','fff0':'Custom','ffe0':'Custom serial'};
+const shortU=u=>{u=(u||'').toLowerCase();return u.startsWith('0000')&&u.endsWith('-0000-1000-8000-00805f9b34fb')?u.slice(4,8):u};
+function wlog(t){W.log.push(t);const e=$('#wlog');if(e){e.textContent=W.log.join('\n');e.scrollTop=e.scrollHeight}}
+function wPaintDevs(){const e=$('#wdevs');if(!e)return;
+  const l=Object.values(W.devs).sort((a,b)=>(b.name?1:0)-(a.name?1:0)||(b.rssi||-999)-(a.rssi||-999)).slice(0,25);
+  e.innerHTML=l.map(d=>`<div class="row" style="margin-top:6px"><button class="chip" style="flex:1;text-align:left" data-a="wconn" data-v="${esc(d.id)}">${esc(d.name||'(no name) '+d.id.slice(-8))} <span class="sub">${d.rssi!=null?d.rssi+' dBm':''}</span></button></div>`).join('')}
+function wPaint(){wPaintDevs();const e=$('#wlog');if(e)e.textContent=W.log.join('\n');const h=$('#whr');if(h)h.textContent=W.hr?W.hr+' bpm':''}
+async function wScan(){const b=BL();if(!b)return;
+  try{await b.initialize({androidNeverForLocation:false})}catch(e){wlog('Bluetooth init failed: '+(e.message||e));return}
+  if(!W.lis){try{W.lis=await b.addListener('onScanResult',r=>{const d=(r&&r.device)||{};if(!d.deviceId)return;W.devs[d.deviceId]={id:d.deviceId,name:d.name||r.localName||'',rssi:r.rssi};wPaintDevs()})}catch(e){}}
+  W.devs={};wPaintDevs();wlog('Scanning for 15 sec...');
+  try{await b.requestLEScan({allowDuplicates:false})}catch(e){wlog('Scan failed: '+(e.message||e));return}
+  clearTimeout(W.st);W.st=setTimeout(wStop,15000)}
+async function wStop(){clearTimeout(W.st);try{await BL().stopLEScan()}catch(e){}wlog('Scan stopped. '+Object.keys(W.devs).length+' devices found')}
+const hexBytes=v=>Array.isArray(v)?v:((String(v||'').match(/[0-9a-fA-F]{2}/g))||[]).map(x=>parseInt(x,16));
+async function wStartHr(id){const b=BL(),sv='0000180d-0000-1000-8000-00805f9b34fb',ch='00002a37-0000-1000-8000-00805f9b34fb';
+  try{W.hrl=await b.addListener('notification|'+id+'|'+sv+'|'+ch,ev=>{const a=hexBytes(ev&&ev.value);if(a.length<2)return;const bpm=(a[0]&1)?(a[1]|(a[2]<<8)):a[1];W.hr=bpm;const h=$('#whr');if(h)h.textContent=bpm+' bpm'});
+    await b.startNotifications({deviceId:id,service:sv,characteristic:ch});wlog('Waiting for heart rate. Keep the watch measuring and on your wrist.')}catch(e){wlog('Heart rate start failed: '+(e.message||e))}}
+async function wConnect(id){const b=BL();if(!b)return;await wStop();wlog('Connecting to '+id+' ...');
+  try{await b.connect({deviceId:id,timeout:15000})}catch(e){wlog('Connect failed: '+(e.message||e));return}
+  W.id=id;wlog('Connected.');
+  try{const r=await b.getServices({deviceId:id}),sv=r.services||[];
+    sv.forEach(x=>{const n=SVN[shortU(x.uuid)];wlog('SERVICE '+x.uuid+(n?' ('+n+')':''));(x.characteristics||[]).forEach(c=>{const p=c.properties||{};wlog('  char '+c.uuid+' ['+Object.keys(p).filter(k=>p[k]).join(',')+']')})});
+    if(sv.some(x=>shortU(x.uuid)==='180d')){wlog('HEART RATE service found!');await wStartHr(id)}
+    else wlog('No standard heart rate service. Press Copy report and send it to Claude.')}
+  catch(e){wlog('Reading services failed: '+(e.message||e))}}
+async function wDisc(){const b=BL();if(!b||!W.id)return;try{await b.disconnect({deviceId:W.id})}catch(e){}wlog('Disconnected.');W.id=null;W.hr=null;const h=$('#whr');if(h)h.textContent=''}
+async function wCopy(){const t=W.log.join('\n');try{await navigator.clipboard.writeText(t);toast('Report copied')}catch(e){toast('Select the text and copy it, or send a screenshot')}}
+
+/* ---------- hero image picker ---------- */
+function pickHero(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const W=720,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  try{localStorage.setItem(HKEY,c.toDataURL('image/jpeg',.82));paintHero();toast('Hero image set')}catch(e){toast('Image too large')}};im.src=r.result};r.readAsDataURL(f)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+  if(a==='go'){S.view=v;save();render();window.scrollTo(0,0);if(v==='settings')refreshFocus()}
+  else if(a==='login'){const g=k=>document.querySelector('[data-p='+k+']').value.trim();
+    if(!g('name')){toast('Enter your name');return}
+    S.profile={name:g('name'),age:g('age'),height:g('height'),weight:g('weight')};S.set.studyHr=parseFloat(g('study'))||2;S.view='home';save();render();scheduleNative()}
+  else if(a==='timer'){const k=el.dataset.k;if(S.t[k])bank(k);else S.t[k]=Date.now();save();render()}
+  else if(a==='exfinish'){bank('ex');S.day.exSec=Math.max(S.day.exSec,S.set.exMin*60);save();checkDone();render()}
+  else if(a==='exmin'){S.set.exMin=+v;save();render()}
+  else if(a==='bonus'){const i=+el.dataset.i;if(!S.day.bonus.includes(i)){S.day.bonus.push(i);save();addXP(bonuses()[i].x);render()}}
+  else if(a==='water'){logWater(+v)}
+  else if(a==='watercustom'){const n=parseInt($('#wc').value);if(n>0)logWater(n);else toast('Enter ml')}
+  else if(a==='accent'){S.set.accent=v;save();applyAccent();render()}
+  else if(a==='test'){showAlarm(v,false)}
+  else if(a==='testnative'){testNative()}
+  else if(a==='notif'){if(LN()){scheduleNative();toast('Alarms scheduled')}else{try{Notification.requestPermission().then(r=>toast('Notifications: '+r))}catch(x){toast('Not supported here')}}}
+  else if(a==='wscan'){wScan()}
+  else if(a==='wstop'){wStop()}
+  else if(a==='wconn'){wConnect(v)}
+  else if(a==='wdisc'){wDisc()}
+  else if(a==='wcopy'){wCopy()}
+  else if(a==='fenable'){try{FL().openSettings()}catch(x){}}
+  else if(a==='fpick'){openPicker(v)}
+  else if(a==='pkdone'){closePicker(true)}
+  else if(a==='funlock'){if((S.unlockUntil||0)>Date.now()){toast('Already unlocked')}else if(confirm('Unlock all apps for 10 minutes? You lose 30 XP.')){S.unlockUntil=Date.now()+600000;S.xp=Math.max(0,S.xp-30);save();render();toast('Unlocked for 10 min')}}
+  else if(a==='hero'){$('#heroFile').click()}
+  else if(a==='herodel'){try{localStorage.removeItem(HKEY)}catch(x){}paintHero();toast('Hero image removed')}
+  else if(a==='reset'){if(confirm('Delete all data and start over?')){localStorage.removeItem(KEY);S=fresh();applyAccent();render()}}
+  else if(a==='ringok'){const f=showAlert.fn;closeRing();if(f)f()}
+  else if(a==='ringclose'){closeRing()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='pq')renderPickList(e.target.value)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFocus()});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='heroFile'){pickHero(t.files&&t.files[0]);t.value='';return}
+  if(t.dataset.pk){if(t.checked)PK.sel.add(t.dataset.pk);else PK.sel.delete(t.dataset.pk);return}
+  if(t.dataset.f){S.set.focus[t.dataset.f]=t.checked;save();return}
+  if(t.dataset.p&&S.profile){S.profile[t.dataset.p]=t.value;save()}
+  else if(t.dataset.k){const k=t.dataset.k;let v=t.type==='checkbox'?t.checked:(t.type==='number'?parseFloat(t.value):t.value);
+    if(t.type==='number'&&!(v>0||(k==='penalty'&&v===0)))return;S.set[k]=v;if(k==='waterEvery')S.nextWater=0;save();scheduleNative()}
+});
+
+/* ---------- native (APK) alarms ---------- */
+const CH={wake:{id:'fq_wake',name:'Wake up alarm',sound:'wake.wav'},sleep:{id:'fq_sleep',name:'Sleep alarm',sound:'sleep.wav'},water:{id:'fq_water',name:'Water reminder',sound:'water.wav'}};
+async function scheduleNative(){
+  const ln=LN();if(!ln||!S.profile)return;
+  try{
+    await ln.requestPermissions();
+    try{await ln.deleteChannel({id:'fq'})}catch(e){}
+    for(const k in CH){try{await ln.createChannel({id:CH[k].id,name:CH[k].name,description:'FitQuest',importance:5,visibility:1,vibration:true,lights:true,sound:CH[k].sound})}catch(e){}}
+    try{const r=await ln.checkExactNotificationSetting();if(r&&r.exact_alarm&&r.exact_alarm!=='granted'&&!S.exactAsked){S.exactAsked=1;save();await ln.changeExactNotificationSetting()}}catch(e){}
+    const pend=await ln.getPending();
+    if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const[wh,wm]=S.set.wake.split(':').map(Number),[sh,sm]=S.set.sleep.split(':').map(Number);
+    const at=(h,m)=>({on:{hour:h,minute:m},allowWhileIdle:true});
+    const mk=(id,type,title,body,h,m)=>({id,title,body,schedule:at(h,m),channelId:CH[type].id,sound:CH[type].sound,extra:{type}});
+    const list=[mk(1,'wake','Wake up!','A new day has begun. Complete your quests.',wh,wm),mk(2,'sleep','Sleep time','Rest now. Recovery makes you stronger.',sh,sm)];
+    let t=wh*60+wm+S.set.waterEvery,id=100;const end=sh*60+sm;
+    while(t<end&&id<160){list.push(mk(id++,'water','Drink water','Have '+S.set.waterStep+' ml',Math.floor(t/60),t%60));t+=S.set.waterEvery}
+    await ln.schedule({notifications:list});
+  }catch(e){}
+}
+async function testNative(){const ln=LN();if(!ln){toast('Only in the APK');return}
+  try{await ln.requestPermissions();await ln.schedule({notifications:[{id:900,title:'Wake up!',body:'Test alarm',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true},channelId:CH.wake.id,sound:CH.wake.sound,extra:{type:'wake'}}]});toast('Test alarm in 10 sec. Lock your phone.')}catch(e){toast('Could not schedule')}}
+function initNative(){const ln=LN();if(!ln)return;
+  try{ln.addListener('localNotificationReceived',n=>{const t=n&&n.extra&&n.extra.type;if(t&&S.profile)showAlarm(t,false)})}catch(e){}
+  try{ln.addListener('localNotificationActionPerformed',a=>{const n=a&&a.notification,t=n&&n.extra&&n.extra.type;if(t&&S.profile)showAlarm(t,true)})}catch(e){}}
+
+applyAccent();render();setInterval(tick,1000);initNative();scheduleNative();refreshFocus();pushFocus();
+</script>
+</body>
+</html>
